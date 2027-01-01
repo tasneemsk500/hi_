@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From your long forgotten friend</title>
+<meta name="claude:search" content="A cartoon letter from a friend who wants to say sorry for not being there. Click to flip the pages like a book, ending with fireworks. Small screens first see an envelope animation.">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#26305c;--paper:#fff8e8;--ink:#33283f;--red:#e2574c;--gold:#ffc857;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--sky:#141a36;--paper:#f3e9d2}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--ink);font-family:Gaegu,"Comic Sans MS",cursive;display:grid;place-items:center;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+button{font:700 1.2rem Gaegu,cursive;cursor:pointer;border:3px solid var(--ink);border-radius:30px;background:var(--gold);color:var(--ink);padding:6px 22px}
+button:focus-visible,#book:focus-visible{outline:4px solid var(--gold);outline-offset:5px}
+#book{position:relative;width:min(560px,92vw);height:min(500px,82vh);perspective:1600px;cursor:pointer}
+.page{position:absolute;inset:0;background:var(--paper);border:4px solid var(--ink);border-radius:8px 22px 22px 8px;box-shadow:8px 10px 0 #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transform-origin:left;transition:transform .9s,opacity .9s;backface-visibility:hidden}
+.page.gone{transform:rotateY(-115deg);opacity:0;pointer-events:none}
+.page p{font-size:clamp(1.4rem,4.5vh,2rem);line-height:1.25;margin:14px 0}
+.page small{font-size:1.1rem;opacity:.7}
+svg{width:min(180px,28vh);height:auto}
+#small{display:none;width:min(300px,86vw);text-align:center;color:#fff}
+#env{position:relative;height:200px;margin-top:150px}
+.back,.front,.flap{position:absolute;inset:0}
+.back{background:#b9433b;border-radius:8px}
+.front{background:var(--red);z-index:3;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:8px}
+.flap{height:60%;background:#ee6e62;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;z-index:4;transition:transform .6s,z-index 0s .3s}
+.open .flap{transform:rotateX(180deg);z-index:1}
+#note{position:absolute;left:6%;right:6%;top:10px;height:180px;background:var(--paper);color:var(--ink);z-index:2;border-radius:8px;padding:18px;font-size:1.5rem;transition:transform .9s}
+.up #note{transform:translateY(-150px)}
+#acts{margin-top:24px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;visibility:hidden}
+@media(max-width:700px),(max-height:450px){body:not(.go) #book{display:none}body:not(.go) #small{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fw"></canvas>
+<div id="small">
+ <div id="env"><div class="back"></div><div id="note">Psst! Play this on a desktop for a better experience 💻</div><div class="front"></div><div class="flap"></div></div>
+ <div id="acts"><button id="again">Open again</button><button id="go">Read it here anyway</button></div>
+</div>
+<div id="book" tabindex="0" role="button" aria-label="Turn the page"></div>
+<script>
+const msgs=[
+["wave","Hi. It’s me, your long forgotten friend."],
+["sad","I heard about your grandpa. I’m so, so sorry."],
+["sad","I was away, and I was late to even ask how you were doing."],
+["sad","I’m sorry I wasn’t there for you in your tough time."],
+["hug","I can’t go back, but I’ll try to be there for you from now on."],
+["hug","Talk about him, sit in silence, or just eat snacks. I’m up for it."],
+["wave","Some of the people we love couldn’t come with us into 2027. We carry them with us."],
+["gift","I have one last thing for you."]];
+function friend(m){
+const arms={wave:"M60 125 30 150M140 125 175 80",sad:"M62 128 55 170M138 128 145 170",hug:"M62 125Q10 105 35 75M138 125Q190 105 165 75",gift:"M62 130 85 155M138 130 115 155"}[m];
+return `<svg viewBox="0 0 200 200" aria-hidden="true" stroke="#33283f" stroke-width="5" stroke-linecap="round" fill="none">
+<path d="M65 195Q60 110 100 110T135 195Z" fill="#6fb7a8"/><path d="${arms}" stroke-width="9"/>
+<circle cx="100" cy="65" r="48" fill="#ffd9b3"/><path d="M52 60Q55 10 105 17Q150 20 148 62Q120 55 105 35Q90 58 52 60Z" fill="#6b4a3a"/>
+<path d="M80 68h1M120 68h1" stroke-width="11"/><path d="${m=='sad'?'M87 93Q100 83 113 93':'M85 85Q100 102 115 85'}"/>
+${m=='gift'?'<path d="M76 142h48v38H76z" fill="#ffc857"/><path d="M100 142v38M100 142q-25-22 0-8q25-14 0 8" stroke="#e2574c"/>':''}</svg>`}
+const book=document.getElementById('book');
+msgs.map(([m,t],i)=>{const d=document.createElement('div');d.className='page';d.style.zIndex=20-i;
+d.innerHTML=friend(m)+`<p>${t}</p><small>${i==7?'click to open the box':'click to turn the page'}</small>`;return d}).forEach(d=>book.appendChild(d));
+const end=document.createElement('div');end.className='page';end.style.zIndex=1;
+end.innerHTML=friend('hug')+'<p>Hopefully this year, things will be great. Happy 2027 💛</p><button id="re">Read again</button>';book.appendChild(end);
+const pages=[...book.children];let n=0,party=false;
+function next(){if(n<msgs.length){pages[n++].classList.add('gone');if(n==msgs.length)party=true}}
+book.onclick=e=>{if(e.target.id=='re'){n=0;party=false;pages.forEach(p=>p.classList.remove('gone'))}else next()};
+book.onkeydown=e=>{if(e.target==book&&(e.key=='Enter'||e.key==' '||e.key=='ArrowRight')){e.preventDefault();next()}};
+const c=document.getElementById('fw'),x=c.getContext('2d');let bits=[],f=0;c.style.zIndex=30;
+(function tick(){if(c.width!=innerWidth||c.height!=innerHeight){c.width=innerWidth;c.height=innerHeight}
+x.clearRect(0,0,c.width,c.height);
+if(party&&f++%28==0){const a=Math.random()*c.width,b=Math.random()*c.height*.6,h=Math.random()*360;
+for(let i=0;i<60;i++){const r=i/60*6.283,s=1+Math.random()*4;bits.push({x:a,y:b,u:Math.cos(r)*s,v:Math.sin(r)*s,l:70,h})}}
+bits=bits.filter(p=>p.l-->0);for(const p of bits){p.x+=p.u;p.y+=p.v;p.v+=.04;x.globalAlpha=p.l/70;x.fillStyle=`hsl(${p.h} 90% 65%)`;x.fillRect(p.x,p.y,4,4)}
+requestAnimationFrame(tick)})();
+const env=document.getElementById('env'),acts=document.getElementById('acts');let timers=[];
+function play(){timers.forEach(clearTimeout);acts.style.visibility='hidden';env.className='';
+timers=[[500,()=>env.className='open'],[1200,()=>env.className='open up'],[4800,()=>env.className='open'],[5800,()=>{env.className='';acts.style.visibility='visible'}]].map(([t,fn])=>setTimeout(fn,t))}
+document.getElementById('again').onclick=play;
+document.getElementById('go').onclick=()=>document.body.classList.add('go');
+play();
+</script>
+</body>
+</html>
