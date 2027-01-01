@@ -62,7 +62,7 @@ const book=document.getElementById('book');
 msgs.map(([m,t],i)=>{const d=document.createElement('div');d.className='page';d.style.zIndex=20-i;
 d.innerHTML=friend(m)+`<p>${t}</p><small>${i==7?'click to open the box':'click to turn the page'}</small>`;return d}).forEach(d=>book.appendChild(d));
 const end=document.createElement('div');end.className='page';end.style.zIndex=1;
-end.innerHTML=friend('hug')+'<p>Hopefully this year, things will be great. Happy 2027, friend. 💛</p><button id="re">Read again</button>';book.appendChild(end);
+end.innerHTML=friend('hug')+'<p>Hopefully this year, things will be great. Happy 2027 💛</p><button id="re">Read again</button>';book.appendChild(end);
 const pages=[...book.children];let n=0,party=false;
 function next(){if(n<msgs.length){pages[n++].classList.add('gone');if(n==msgs.length)party=true}}
 book.onclick=e=>{if(e.target.id=='re'){n=0;party=false;pages.forEach(p=>p.classList.remove('gone'))}else next()};
